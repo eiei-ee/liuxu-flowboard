@@ -1,0 +1,11 @@
+data/
+dist/
+node_modules/
+*.log
+.env
+.env.*
+.sites/
+.openai/
+*.sqlite*
+*.pem
+*.key

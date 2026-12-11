@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f6f7f6">
+  <!--session-meta-->
+  <title>研发看板 · 流序</title>
+  <link rel="stylesheet" href="/board.css">
+  <link rel="stylesheet" href="/project-hub.css">
+  <link rel="stylesheet" href="/daily-work.css">
+  <script type="module" src="/board.js"></script>
+</head>
+<body>
+  <a href="#workspace" class="skip-link">跳至研发看板</a>
+  <header class="app-bar">
+    <div class="workspace-brand" aria-label="流序，研发工作台">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <strong class="brand-name">流序</strong>
+      <span class="brand-separator" aria-hidden="true"></span>
+      <span class="brand-context">研发工作台</span>
+    </div>
+    <div class="sync-area">
+      <button type="button" id="btn-identity" class="identity-button" hidden title="切换本机试用身份"></button>
+      <span id="viewer-name" class="viewer-name" hidden></span>
+      <!--account-actions-->
+      <span id="sync-status" class="sync-status" role="status" aria-live="polite">连接中</span>
+      <button type="button" id="btn-refresh" class="icon-btn refresh-btn" aria-label="刷新看板" title="刷新看板">
+        <span class="icon icon-refresh" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="workspace-nav" aria-label="工作台导航">
+    <a data-page="projects" href="/?view=projects">项目总览</a>
+    <a data-page="mine" href="/?view=mine" hidden>我的工作</a>
+    <a data-page="columns" href="/?view=columns">流程看板</a>
+  </nav>
+  <main id="workspace" class="workspace">
+    <section id="project-hub"><p class="board-loading" role="status">正在读取项目…</p></section>
+    <section id="personal-work" aria-labelledby="personal-title" hidden>
+      <h1 id="personal-title">我的工作</h1>
+      <div id="personal-daily"></div>
+    </section>
+    <div id="workflow-view" hidden>
+    <section class="page-heading" aria-labelledby="page-title">
+      <div class="title-group">
+        <h1 id="page-title">流程看板</h1>
+        <span id="demo-badge" class="demo-badge" hidden>示例数据</span>
+      </div>
+    </section>
+
+    <section class="overview" aria-label="工作项概览">
+      <dl class="stats">
+        <div class="stat">
+          <dt><span class="stat-symbol symbol-total" aria-hidden="true"></span>工作项总数</dt>
+          <dd><span id="stat-total">—</span><small>项</small></dd>
+        </div>
+        <div class="stat">
+          <dt><span class="stat-symbol symbol-active" aria-hidden="true"></span>进行中</dt>
+          <dd><span id="stat-active">—</span><small>项</small></dd>
+        </div>
+        <div class="stat">
+          <dt><span class="stat-symbol symbol-blocked" aria-hidden="true"></span>已阻塞</dt>
+          <dd><span id="stat-blocked">—</span><small>项</small></dd>
+        </div>
+        <div class="stat">
+          <dt><span class="stat-symbol symbol-done" aria-hidden="true"></span>已交付</dt>
+          <dd><span id="stat-done">—</span><small>项</small></dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="board-area" aria-label="流程列和工作项">
+      <p id="project-empty" class="project-meta" hidden></p>
+      <div class="board-toolbar">
+        <div class="project-bar" aria-label="客户项目">
+          <label class="project-picker" for="project-filter">项目
+            <select id="project-filter"><option value="">全部项目</option><option value="independent">独立工作项</option></select>
+          </label>
+          <button id="btn-back-project" type="button" class="secondary-btn" hidden>返回项目详情</button>
+          <button id="btn-project-open" type="button" class="secondary-btn" hidden>项目总需求</button>
+        </div>
+        <div class="board-controls">
+          <label class="search-field">
+            <span class="icon icon-search" aria-hidden="true"></span>
+            <span class="visually-hidden">搜索工作项和需求文档</span>
+            <input type="search" id="filter-search" placeholder="搜索工作项或客户" title="搜索标题、客户、需求文档和备注" autocomplete="off">
+          </label>
+          <label class="select-wrap">
+            <span class="visually-hidden">工作项类型</span>
+            <select id="filter-type"><option value="">全部类型</option></select>
+          </label>
+          <button type="button" id="filter-blocked" class="filter-button" aria-pressed="false">
+            <span class="icon icon-block" aria-hidden="true"></span>仅阻塞
+          </button>
+          <button type="button" id="btn-new" class="filter-button" hidden>
+            <span class="icon icon-plus" aria-hidden="true"></span>新增流程列
+          </button>
+          <button type="button" id="btn-limits" class="filter-button" hidden>
+            <span class="icon icon-sliders" aria-hidden="true"><i></i><i></i></span>列限额
+          </button>
+        </div>
+      </div>
+      <div class="board-scroll" tabindex="0" role="region" aria-label="研发流程列，每列一个阶段，可横向滚动">
+        <div id="board" class="board-grid">
+          <p class="board-loading" role="status">正在载入看板…</p>
+        </div>
+      </div>
+      <div class="flow-metrics" aria-label="流动效率指标">
+        <span title="按当前身份可见范围统计，独立于项目筛选。"><span id="metrics-scope">可见范围内</span>近 7 天首次交付 <strong id="stat-throughput">—</strong> 项</span>
+        <span title="当前身份可见范围内，近 7 天首次交付的工作项从开始开发到首次交付的平均用时。">开发到交付平均用时 <strong id="stat-cycle">—</strong> 天</span>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <dialog id="dialog" class="work-dialog" aria-label="看板操作">
+    <div id="dialog-content"></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
